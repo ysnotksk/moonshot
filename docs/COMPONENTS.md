@@ -359,7 +359,7 @@ On screens below the `md` breakpoint (768px), the navbar menu becomes a dropdown
 
 ### Responsive Behavior
 
-- Navbar collapses to hamburger menu below `md` (768px).
+- Below `md` (768px), the menu button opens the links. Tab enters the menu and Escape returns focus to the button. With `data-ms-nav`, the mobile links remain visible when JavaScript is unavailable.
 - Mega menu is hidden on mobile.
 - Footer grid becomes single-column below `md`.
 
@@ -367,14 +367,15 @@ On screens below the `md` breakpoint (768px), the navbar menu becomes a dropdown
 
 ```html
 <header class="ms-header">
-  <nav class="ms-navbar">
+  <nav class="ms-navbar" data-ms-nav>
     <a href="/" class="ms-navbar__brand">Moonshot</a>
-    <button class="ms-navbar__toggle">
+    <button class="ms-navbar__toggle" id="navbar-toggle" type="button"
+      aria-label="Toggle navigation" aria-controls="navbar-menu" aria-expanded="false">
       <span class="ms-navbar__toggle-bar"></span>
       <span class="ms-navbar__toggle-bar"></span>
       <span class="ms-navbar__toggle-bar"></span>
     </button>
-    <ul class="ms-navbar__menu">
+    <ul class="ms-navbar__menu" id="navbar-menu">
       <li class="ms-navbar__item">
         <a href="#" class="ms-navbar__link ms-navbar__link--active">Home</a>
       </li>
@@ -619,6 +620,23 @@ Set the element's initial text content to `0` (or `$0` when using a prefix) so u
   </div>
 </a>
 ```
+
+### Feature List
+
+Use `ms-feature-list` when one destination leads and visitors should still reach
+the related destinations directly. Its two columns stack in source order when
+the container is narrow or type is enlarged. All items are ordinary links.
+
+- Place one `a.ms-feature-list__item.ms-feature-list__item--lead` first. Its
+  decorative `img.ms-feature-list__image` precedes the text.
+- Group the remaining `a.ms-feature-list__item` links inside
+  `.ms-feature-list__related`. In each, place the text before its thumbnail.
+- Wrap each link's heading, optional subtitle, description and action label in
+  `.ms-feature-list__content`. Use `__title`, `__subtitle`, `__description`
+  and `__cta` with the `ms-feature-list` prefix. Keep the action label a span
+  inside the link. Set `object-position` on an image when it needs a focal point.
+
+[View the working example](../examples/image-links-demo.html#feature-list).
 
 ---
 

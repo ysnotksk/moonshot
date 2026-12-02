@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import { Navigation } from './components/navigation.js';
+import { Navigation, initNavigation } from './components/navigation.js';
 import AnimatedStats from './components/stats.js';
 import BackToTop from './components/back-to-top.js';
 import CookieBanner from './components/cookie-banner.js';
@@ -18,7 +18,7 @@ function initMoonshot() {
   // Auto-initialize navigation
   const navElement = document.querySelector('.ms-navbar');
   if (navElement) {
-    new Navigation();
+    initNavigation();
   }
 
   // Auto-initialize animated stats

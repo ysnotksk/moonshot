@@ -171,9 +171,7 @@
       }
     }
 
-    &:focus-visible {
-      outline: none; // Remove border/outline on focus
-    }
+    @include focus-ring(currentcolor);
   }
 
   // CTA Actions slot (e.g. "Get Demo" pill button)
@@ -191,28 +189,100 @@
 
   // Mobile Menu Toggle - hidden by default, shown only on mobile
   &__toggle {
+    @include focus-ring(currentcolor);
+
     display: none; // Hidden on desktop
+    flex: none;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     gap: 4px;
     background: none;
     border: none;
     cursor: pointer;
+    color: #111827; // Match the icon and the light glass header.
     padding: var(--ms-space-2);
+
+    [data-theme='dark'] & {
+      color: #f9fafb;
+    }
+
+    &[aria-expanded='true'] .ms-navbar__toggle-bar {
+      &:first-child {
+        transform: translateY(6px) rotate(45deg);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+      }
+
+      &:last-child {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+    }
   }
 
   &__toggle-bar {
     width: 24px;
     height: 2px;
-    background-color: #111827; // Dark bars on white navbar (light mode)
+    background-color: currentcolor;
     transition: all var(--ms-transition-fast);
 
-    [data-theme='dark'] & {
-      background-color: #f9fafb; // Gray-50
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+  }
+
+  @media (768px <= width <= 900px) {
+    padding-inline: var(--ms-space-4);
+
+    &__menu {
+      gap: var(--ms-space-1);
+    }
+
+    &__link {
+      padding-inline: var(--ms-space-2);
     }
   }
 
   // Mobile Responsive
   @include breakpoint-down('md') {
+    // Keep opted-in menus usable while the site's scripts are unavailable.
+    &[data-ms-nav]:not([data-ms-nav-ready]) {
+      flex-wrap: wrap;
+      border-radius: var(--ms-radius-xl);
+
+      .ms-navbar__toggle {
+        display: none;
+      }
+
+      .ms-navbar__menu {
+        position: static;
+        order: 1;
+        flex-basis: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: var(--ms-space-2) 0 0;
+        max-height: none;
+        opacity: 1;
+        transform: none;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .ms-navbar__item {
+        border: 0;
+      }
+
+      .ms-navbar__link {
+        padding: var(--ms-space-2);
+        font-size: var(--ms-text-sm);
+      }
+    }
+
     &__actions {
       display: none; // Hidden on mobile — CTA shown inside hamburger menu instead
     }
@@ -238,6 +308,10 @@
       padding: var(--ms-space-6) var(--ms-space-4); // More padding for breathing room
       gap: var(--ms-space-1); // Tighter gap between items
       display: none;
+      justify-content: flex-start;
+      max-height: calc(100vh - 100% - var(--ms-space-12));
+      max-height: calc(100dvh - 100% - var(--ms-space-12));
+      overflow-y: auto;
       opacity: 0;
       transform: translateY(-10px);
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); // Smooth modern animation
@@ -255,6 +329,10 @@
       &:not(:last-child) {
         border-bottom: 1px solid var(--ms-border-light); // Subtle dividers between items
       }
+    }
+
+    &__menu &__link {
+      color: var(--ms-text-primary);
     }
 
     &__link {
@@ -292,6 +370,12 @@
         }
       }
     }
+  }
+}
+
+@include breakpoint-down('md') {
+  .ms-header:has(> .ms-navbar[data-ms-nav]:not([data-ms-nav-ready])) {
+    position: relative;
   }
 }
 
