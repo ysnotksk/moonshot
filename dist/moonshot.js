@@ -1,5 +1,150 @@
-var Moonshot = (() => {
-  // src/js/moonshot.standalone.js
+/* Generated from src/js/standalone-entry.js; edit the source and run npm run build:js. */
+(() => {
+  // src/js/components/navigation.js
+  var instances = /* @__PURE__ */ new WeakMap();
+  function pagePath(path) {
+    return path.replace(/\/index\.html$/, "/").replace(/\/$/, "") || "/";
+  }
+  var Navigation = class {
+    constructor(options = {}) {
+      this.toggleSelector = options.toggleSelector || "#navbar-toggle";
+      this.menuSelector = options.menuSelector || "#navbar-menu";
+      this.activeClass = options.activeClass || "ms-navbar__menu--open";
+      this.init();
+    }
+    init() {
+      if (this.listeners) return;
+      this.toggle = document.querySelector(this.toggleSelector);
+      this.menu = document.querySelector(this.menuSelector);
+      if (!this.toggle || !this.menu) return;
+      instances.get(this.toggle)?.destroy();
+      instances.set(this.toggle, this);
+      this.listeners = new AbortController();
+      this.nav = this.toggle.closest(".ms-navbar");
+      this.nav?.setAttribute("data-ms-nav-ready", "");
+      if (this.menu.id) this.toggle.setAttribute("aria-controls", this.menu.id);
+      this.syncLayout();
+      this.setActiveLink();
+      this.bindEvents();
+    }
+    setActiveLink() {
+      const links = Array.from(this.menu.querySelectorAll("a.ms-navbar__link[href]"));
+      this.clearActiveLink();
+      const authored = links.find((link) => link.getAttribute("aria-current") === "page");
+      if (authored) {
+        authored.classList.add("ms-navbar__link--active");
+        return;
+      }
+      const current = links.find(
+        (link) => link.origin === window.location.origin && !link.getAttribute("href").startsWith("#") && !link.hash && pagePath(link.pathname) === pagePath(window.location.pathname)
+      );
+      if (!current) return;
+      this.currentLink = current;
+      this.sectionLinks = links.filter((link) => link.classList.contains("ms-navbar__link--active"));
+      for (const link of links) {
+        link.classList.toggle("ms-navbar__link--active", link === current);
+      }
+      current.setAttribute("aria-current", "page");
+    }
+    clearActiveLink() {
+      if (!this.currentLink) return;
+      this.currentLink.removeAttribute("aria-current");
+      this.currentLink.classList.remove("ms-navbar__link--active");
+      for (const link of this.sectionLinks) link.classList.add("ms-navbar__link--active");
+      this.currentLink = null;
+    }
+    syncLayout() {
+      const mobile = window.getComputedStyle(this.toggle).display !== "none";
+      if (mobile === this.mobile) return;
+      this.mobile = mobile;
+      if (mobile && this.menu.contains(document.activeElement)) this.toggle.focus();
+      this.closeMenu();
+    }
+    bindEvents() {
+      const options = { signal: this.listeners.signal };
+      this.toggle.addEventListener("click", () => this.toggleMenu(), options);
+      this.menu.addEventListener(
+        "click",
+        (event) => {
+          if (this.mobile && event.target.closest("a[href]")) this.closeMenu();
+        },
+        options
+      );
+      document.addEventListener(
+        "click",
+        (event) => {
+          if (this.isMenuOpen() && !this.isClickInside(event)) this.closeMenu();
+        },
+        options
+      );
+      document.addEventListener(
+        "focusin",
+        (event) => {
+          if (this.isMenuOpen() && !this.isClickInside(event)) this.closeMenu();
+        },
+        options
+      );
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape" && this.isMenuOpen()) {
+            this.toggle.focus();
+            this.closeMenu();
+          }
+        },
+        options
+      );
+      window.addEventListener("resize", () => this.syncLayout(), options);
+    }
+    toggleMenu() {
+      if (this.isMenuOpen()) this.closeMenu();
+      else this.openMenu();
+    }
+    openMenu() {
+      if (!this.mobile) return;
+      this.menu.classList.add(this.activeClass);
+      this.toggle.setAttribute("aria-expanded", "true");
+      this.menu.removeAttribute("aria-hidden");
+      if (this.toggle.compareDocumentPosition(this.menu) & Node.DOCUMENT_POSITION_PRECEDING) {
+        this.menu.querySelector("a[href]")?.focus();
+      }
+    }
+    closeMenu() {
+      this.menu.classList.remove(this.activeClass);
+      this.toggle.setAttribute("aria-expanded", "false");
+      this.menu.removeAttribute("aria-hidden");
+    }
+    isMenuOpen() {
+      return this.menu.classList.contains(this.activeClass);
+    }
+    isClickInside(event) {
+      return this.toggle.contains(event.target) || this.menu.contains(event.target);
+    }
+    destroy() {
+      if (!this.listeners) return;
+      this.listeners.abort();
+      this.clearActiveLink();
+      this.listeners = null;
+      this.mobile = void 0;
+      this.closeMenu();
+      this.nav?.removeAttribute("data-ms-nav-ready");
+      instances.delete(this.toggle);
+    }
+  };
+  function initNavigation() {
+    const toggle = document.querySelector("#navbar-toggle");
+    if (toggle && !instances.has(toggle)) new Navigation();
+  }
+  function initMarkedNavigation() {
+    if (document.querySelector("[data-ms-nav]")) initNavigation();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMarkedNavigation);
+  } else {
+    initMarkedNavigation();
+  }
+
+  // src/js/standalone-entry.js
   (function(window2) {
     "use strict";
     class AnimatedStats {
@@ -187,84 +332,6 @@ var Moonshot = (() => {
         this.stats = [];
       }
     }
-    class Navigation {
-      constructor(options = {}) {
-        this.toggleSelector = options.toggleSelector || "#navbar-toggle";
-        this.menuSelector = options.menuSelector || "#navbar-menu";
-        this.activeClass = options.activeClass || "ms-navbar__menu--open";
-        this.toggle = null;
-        this.menu = null;
-        this.init();
-      }
-      init() {
-        this.toggle = document.querySelector(this.toggleSelector);
-        this.menu = document.querySelector(this.menuSelector);
-        if (!this.toggle || !this.menu) {
-          return;
-        }
-        this.setActiveLink();
-        this.bindEvents();
-      }
-      setActiveLink() {
-        const currentPath = window2.location.pathname;
-        const currentPage = currentPath.split("/").pop() || "index.html";
-        const links = this.menu.querySelectorAll("a.ms-navbar__link");
-        links.forEach((link) => {
-          const linkHref = link.getAttribute("href");
-          const linkPage = linkHref.split("/").pop();
-          link.classList.remove("ms-navbar__link--active");
-          if (linkPage === currentPage || currentPage === "" && linkPage === "index.html" || currentPage === "index.html" && linkPage === "front-page.html") {
-            link.classList.add("ms-navbar__link--active");
-          }
-        });
-      }
-      bindEvents() {
-        this.toggle.addEventListener("click", (e) => {
-          e.stopPropagation();
-          this.toggleMenu();
-        });
-        document.addEventListener("click", (e) => {
-          if (this.isMenuOpen() && !this.isClickInside(e)) {
-            this.closeMenu();
-          }
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && this.isMenuOpen()) {
-            this.closeMenu();
-            this.toggle.focus();
-          }
-        });
-        const links = this.menu.querySelectorAll("a");
-        links.forEach((link) => {
-          link.addEventListener("click", () => {
-            this.closeMenu();
-          });
-        });
-      }
-      toggleMenu() {
-        if (this.isMenuOpen()) {
-          this.closeMenu();
-        } else {
-          this.openMenu();
-        }
-      }
-      openMenu() {
-        this.menu.classList.add(this.activeClass);
-        this.toggle.setAttribute("aria-expanded", "true");
-        this.menu.setAttribute("aria-hidden", "false");
-      }
-      closeMenu() {
-        this.menu.classList.remove(this.activeClass);
-        this.toggle.setAttribute("aria-expanded", "false");
-        this.menu.setAttribute("aria-hidden", "true");
-      }
-      isMenuOpen() {
-        return this.menu.classList.contains(this.activeClass);
-      }
-      isClickInside(event) {
-        return this.toggle.contains(event.target) || this.menu.contains(event.target);
-      }
-    }
     class BackToTop {
       constructor(options = {}) {
         this.selector = options.selector || ".ms-back-to-top";
@@ -338,7 +405,7 @@ var Moonshot = (() => {
     function initMoonshot() {
       const navElement = document.querySelector(".ms-navbar");
       if (navElement) {
-        new Navigation();
+        initNavigation();
       }
       const statsElements = document.querySelectorAll("[data-stat-value]");
       if (statsElements.length > 0) {
@@ -370,7 +437,7 @@ var Moonshot = (() => {
 })();
 /**
  * Moonshot CSS Framework - Standalone Build (No modules)
- * This file can be used directly in browsers without module support
+ * Bundled for classic scripts at dist/moonshot.js and src/js/moonshot.standalone.js
  *
  * @version 0.1.0
  * @license MIT

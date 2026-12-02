@@ -1,10 +1,15 @@
 //- Navbar include — single source of truth for all pages
 //- Uses `activeNav` variable to highlight current page link
 header.ms-header
-  nav.ms-navbar
+  nav.ms-navbar(data-ms-nav)
     a.ms-navbar__brand(href="front-page.html")
       img.ms-navbar__logo(src="assets/logo.svg" alt="Moonshot")
       | Moonshot
+
+    button.ms-navbar__toggle#navbar-toggle(type="button" aria-label="Toggle navigation" aria-controls="navbar-menu" aria-expanded="false")
+      span.ms-navbar__toggle-bar
+      span.ms-navbar__toggle-bar
+      span.ms-navbar__toggle-bar
 
     ul.ms-navbar__menu#navbar-menu
       //- Services with Mega Menu
@@ -49,8 +54,3 @@ header.ms-header
 
     .ms-navbar__actions
       a.ms-btn.ms-btn--primary.ms-btn--sm(href="demo.html") Get Demo
-
-    button.ms-navbar__toggle#navbar-toggle(aria-label="Toggle navigation")
-      span.ms-navbar__toggle-bar
-      span.ms-navbar__toggle-bar
-      span.ms-navbar__toggle-bar

@@ -91,14 +91,15 @@ Here is a complete example with a header, hero section, and a card grid.
   <body>
     <!-- Navigation -->
     <header class="ms-header">
-      <nav class="ms-navbar">
+      <nav class="ms-navbar" data-ms-nav>
         <a href="/" class="ms-navbar__brand">MyStartup</a>
-        <button class="ms-navbar__toggle" aria-label="Toggle menu">
+        <button class="ms-navbar__toggle" id="navbar-toggle" type="button"
+          aria-label="Toggle menu" aria-controls="navbar-menu" aria-expanded="false">
           <span class="ms-navbar__toggle-bar"></span>
           <span class="ms-navbar__toggle-bar"></span>
           <span class="ms-navbar__toggle-bar"></span>
         </button>
-        <ul class="ms-navbar__menu">
+        <ul class="ms-navbar__menu" id="navbar-menu">
           <li class="ms-navbar__item">
             <a href="#" class="ms-navbar__link ms-navbar__link--active">Home</a>
           </li>
@@ -174,6 +175,7 @@ Here is a complete example with a header, hero section, and a card grid.
         </div>
       </div>
     </footer>
+    <script src="dist/moonshot.min.js"></script>
   </body>
 </html>
 ```
