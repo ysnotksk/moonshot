@@ -1,6 +1,6 @@
 # Node.js security runtime baseline
 
-Updated 2026-11-14 (Asia/Tokyo) against the [November 2026 Node.js security release](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases). Supported patched minimums are 22.23.5, 24.22.3 and 26.13.1. This project selects 22.23.5 for reproducible local/CI setup; package engines permit only the supported patched lines required by this project.
+Updated 2026-12-18 (Asia/Tokyo) against the [December 2026 Node.js JSON.parse vulnerability notice](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability). Node.js 22 and 24 are not affected by CVE-2026-143945; the patched 26.x minimum is 26.15.1. This project selects 22.23.5 for reproducible local/CI setup; package engines permit only the supported patched lines required by this project.
 
 ## Verification and rollout
 
